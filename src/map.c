@@ -264,7 +264,7 @@ void insB(struct BMap *node, int key, char type, int dec, char *str){
 }
 
 
-void deleteREAL(struct BMap *node, int key){
+char deleteREAL(struct BMap *node, int key){
     if (node->children[0] == NULL){
         char flag = 0;
         for (int i = 0; i < node->n; i++){
@@ -296,13 +296,19 @@ void deleteREAL(struct BMap *node, int key){
                     if (node->children[i+1] != NULL){
                         temp = node->children[i+1];
                         while(temp->children[0] != NULL){
-                            temp = temp->children[temp->n];
+                            temp = temp->children[0];
                         }
 
                         if (temp->n > 1){
-                            node->keys[i] = temp->keys[temp->n-1];
-                            node->dec[i] = temp->dec[temp->n-1];
-                            node->str[i] = temp->str[temp->n-1];
+                            node->keys[i] = temp->keys[0];
+                            node->dec[i] = temp->dec[0];
+                            node->str[i] = temp->str[0];
+
+                            for (int j = 0; j < temp->n; j++){
+                                temp->keys[j] = temp->keys[j+1];
+                                temp->dec[j] = temp->dec[j+1];
+                                temp->str[j] = temp->str[j+1];
+                            }
                             (temp->n)--;
                         }else{
                             flag = 1;
@@ -312,11 +318,13 @@ void deleteREAL(struct BMap *node, int key){
                 }
 
                 if (flag){
-                    
+                    return 1;
                 }
             }
         }
     }
+
+    return 0;
 }
 
 void deleteB(struct BMap *node, int key) {
@@ -324,11 +332,17 @@ void deleteB(struct BMap *node, int key) {
     
     for (int i = 0; i < node->n; i++){
         if (key == node->keys[i]){
-            deleteREAL(node, key);
-            return;
+            char check = 0;
+            check = deleteREAL(node, key);
+
+            if (check){
+                return 1;
+            }
+
+            return 0;
         }else if (key < node->keys[i]){
             if (node->children[i] != NULL){
-                searchB(node->children[i], key);
+                deleteB(node->children[i], key);
             }
             flag = 0;
             break;
@@ -337,9 +351,11 @@ void deleteB(struct BMap *node, int key) {
     
     if (flag){
         if (node->children[node->n] != NULL){
-            searchB(node->children[node->n], key);
+            deleteB(node->children[node->n], key);
         }
     }
+
+    return 0;
 }
 
 
